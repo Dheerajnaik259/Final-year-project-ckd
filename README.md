@@ -25,9 +25,10 @@ The system combines a **Flask** backend, a **React** frontend, a **hybrid machin
 |---|---|
 | Frontend | React 18, Vite, CSS3 (responsive, dark mode) |
 | Backend | Flask, Flask-CORS, Python 3.11+ |
-| ML | Scikit-learn, XGBoost, SHAP, Imbalanced-learn (SMOTE) |
+| ML | Scikit-learn, Random Forest, XGBoost, SHAP, Imbalanced-learn (SMOTE) |
 | AI Recommendations | Groq API (LLaMA 3.3-70B) |
 | Visualisation | Matplotlib, Seaborn (training), SVG charts (frontend) |
+| Authentication & Data | Supabase Auth, Supabase PostgreSQL |
 | Validation | Pydantic, Zod |
 
 ---
@@ -49,31 +50,31 @@ The system combines a **Flask** backend, a **React** frontend, a **hybrid machin
 
 ### Confusion Matrix
 
-![Confusion Matrix](docs/images/confusion_matrix.png)
+![Confusion Matrix](ckd-readmission/backend/model/plots/confusion_matrix.png)
 
 The model correctly classifies 308 non-readmission and 315 readmission cases, with only 32 false positives and 24 false negatives.
 
 ### ROC-AUC Curve
 
-![ROC-AUC Curve](docs/images/roc_auc_curve.png)
+![ROC-AUC Curve](ckd-readmission/backend/model/plots/roc_auc_curve.png)
 
 An AUC of 0.9727 demonstrates strong discrimination between readmission and non-readmission classes.
 
 ### SHAP Feature Importance
 
-![SHAP Feature Importance](docs/images/shap_feature_importance.png)
+![SHAP Feature Importance](ckd-readmission/backend/model/plots/shap_feature_importance.png)
 
 Prior admissions, comorbidity count, and serum creatinine are the strongest predictors of readmission risk.
 
 ### Class Distribution (Before & After SMOTE)
 
-![Class Distribution](docs/images/class_distribution.png)
+![Class Distribution](ckd-readmission/backend/model/plots/class_distribution.png)
 
 The original dataset has severe class imbalance (1697 vs 303). SMOTE balances the classes to ensure fair model training.
 
 ### Cross-Validation Accuracy
 
-![Cross-Validation Scores](docs/images/cv_scores.png)
+![Cross-Validation Scores](ckd-readmission/backend/model/plots/cv_scores.png)
 
 5-Fold stratified cross-validation scores range from 89.13% to 91.90%, demonstrating consistent generalisation.
 
@@ -332,11 +333,12 @@ The application provides the following clinical decision-support outputs alongsi
 
 ### Primary Prediction Model
 **Hybrid Weighted Voting Ensemble**
-- Random Forest: 200 trees, max_depth=10 (50% weight)
-- XGBoost: 200 trees, max_depth=6 (50% weight)
-- Ensemble method: soft voting (probability-based)
-- Class balancing: SMOTE
-- Training data: 2,000 CKD patient records
+- **Random Forest:** 200 estimators, maximum depth 10, minimum 5 samples per split, and balanced class weights
+- **XGBoost:** 200 estimators, maximum depth 6, learning rate 0.05, 80% subsampling, and 80% column subsampling
+- **Ensemble weighting:** soft voting with 50% Random Forest probability and 50% XGBoost probability
+- **Preprocessing:** median/mode imputation, categorical encoding, standard scaling, and SMOTE class balancing
+- **Validation:** 5-fold stratified cross-validation
+- **Training data:** CKD clinical dataset with 13 model features
 
 ### AI Recommendation Engine
 **Groq LLaMA 3.3-70B**
